@@ -24,4 +24,5 @@
 - 2026-04-16: 이 저장소에서 이슈 기반 작업을 커밋할 때는 한 이슈라도 변경 책임을 가능한 범위에서 쪼갠다. 최소한 `test`, `controller/dto/doc`, `service/port/persistence`는 분리 검토하고, 한 번에 뭉치지 않는다.
 - 2026-05-19: Backend hook/보안 규칙을 제안할 때는 실제 노출 파일이 있다고 가정하지 않는다. tracked 파일명, 현재 설정 내용, 테스트 더미 값, application.yml 히스토리 검사 결과를 근거로 future guard만 설계한다.
 - 2026-05-20: 사용자가 로컬 hook 범위를 줄이겠다고 하면 보안/컨벤션 pre-commit guard를 유지하려고 설득하기보다 요청 범위대로 commit-msg 같은 명시된 hook만 남긴다.
+- 2026-05-20: CI에서 테스트를 다시 켤 때는 로컬에 떠 있는 Redis/MySQL 같은 서비스에 기대어 통과한 integration test가 없는지 확인한다. 로그인처럼 정상 경로에서 외부 저장소를 타는 테스트는 test profile fake나 CI service를 명시한다.
 - 2026-04-20: 응답에 표시용 상대 시간이 필요해 보여도 백엔드는 먼저 원천 데이터(`createdAt` 등)를 내려주는 단순한 계약을 검토한다. 클라이언트 표시 정책이면 백엔드에서 `timeAgo` 같은 문구를 만들지 않는다.

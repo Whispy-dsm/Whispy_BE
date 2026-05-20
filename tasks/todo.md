@@ -1,5 +1,21 @@
 # 작업 로그
 
+## 2026-05-20 CI login integration Redis isolation
+
+- [x] Inspect GitHub Actions failing tests
+- [x] Identify successful login path depends on Redis-backed refresh token repository
+- [x] Add test-only in-memory refresh token repository for integration tests
+- [x] Run focused integration tests with Redis port unavailable
+- [x] Run full clean build verification
+- [x] Commit and push develop fix
+
+### Review
+
+- 원인: GitHub Actions runner에는 Redis가 없고, 정상 로그인 경로는 refresh token 저장을 위해 Redis-backed `RefreshTokenRepository`를 호출한다.
+- 수정: `IntegrationTestSupport`에서 test-only in-memory `RefreshTokenRepository`를 우선 주입하도록 했다.
+- 검증: `SPRING_DATA_REDIS_PORT=6399 .\gradlew.bat test --tests "whispy_server.whispy.domain.user.adapter.in.web.controller.integration.UserLoginIntegrationTest" --tests "whispy_server.whispy.domain.payment.adapter.in.web.controller.integration.SubscriptionControllerIntegrationTest" --no-daemon --console=plain` 통과.
+- 검증: `SPRING_DATA_REDIS_PORT=6399 .\gradlew.bat clean build --no-daemon --console=plain` 통과.
+
 ## 2026-05-20 Git hook pre-commit removal
 
 - [x] Remove the repo-local `pre-commit` hook
