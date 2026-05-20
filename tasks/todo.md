@@ -1,5 +1,74 @@
 # 작업 로그
 
+## 2026-05-20 Git hook pre-commit removal
+
+- [x] Remove the repo-local `pre-commit` hook
+- [x] Remove the unused pre-commit checker script
+- [x] Update Git hook documentation and task notes
+- [x] Verify `commit-msg` still works
+
+### Review
+
+- GitHub issue: `#137` (`https://github.com/Whispy-dsm/Whispy_BE/issues/137`)
+- Branch: `Feature/137-ci-test-commit-msg-hook` from `origin/develop`
+- `.githooks/pre-commit`을 삭제했다.
+- `scripts/git/pre_commit_checks.ps1`를 삭제했다.
+- `docs/conventions/backend/git.md`는 `commit-msg`만 로컬 hook으로 사용한다고 정리했다.
+- 검증: `git hook run commit-msg -- <valid-message-file>` 통과.
+- 검증: `git hook run commit-msg -- <invalid-message-file>` 실패 확인.
+- 검증: `.githooks/pre-commit`과 `scripts/git/pre_commit_checks.ps1`가 없는 것을 확인했다.
+- 검증: `git diff --check -- .githooks scripts/git docs/conventions/backend/git.md tasks/todo.md tasks/lessons.md` 통과.
+
+## 2026-05-19 GitHub Actions test build inclusion
+
+- [x] Confirm current CI Gradle build step
+- [x] Remove `-x test` so GitHub Actions build runs tests
+- [x] Validate workflow diff and Gradle test behavior
+
+### Review
+
+- `.github/workflows/gradle.yml`의 `Build with Gradle` 명령에서 `-x test`를 제거했다.
+- 이제 GitHub Actions의 `./gradlew clean build`가 Gradle `test` 태스크를 포함해서 실행한다.
+- 검증: `git diff --check -- .github/workflows/gradle.yml tasks/todo.md` 통과.
+- 검증: `.\gradlew.bat test --no-daemon --console=plain` 통과.
+- 검증: `.\gradlew.bat build --no-daemon --console=plain` 통과.
+- 검증: `.\gradlew.bat clean build --no-daemon --console=plain` 통과.
+
+## 2026-05-19 Backend local git hooks
+
+- [x] 실제 secret 노출 여부와 tracked 설정 파일 확인
+- [x] `commit-msg` hook으로 백엔드 커밋 메시지 형식 검증 구현
+- [x] `pre-commit` hook은 사용하지 않도록 정리
+- [x] `pre-push` hook은 만들지 않도록 결정
+- [x] `core.hooksPath`를 `.githooks`로 적용
+- [x] 대표 hook 실행 경로 검증
+- [x] 문서와 Review 기록
+
+### Review
+
+- `.githooks/commit-msg`만 남겼다.
+- `scripts/git/validate_commit_msg.ps1`는 `<타입> : <한글 설명>` 또는 `<타입> ( #번호 ) : <한글 설명>` 형식을 검사한다.
+- `pre-commit` hook과 전용 검사 스크립트는 삭제했다.
+- `pre-push` hook은 만들지 않았다.
+- `src/main/resources/application.yml`은 placeholder 설정 파일로 정상 추적 대상이며, `src/test/resources/application-test.yml`의 test/fake 값은 테스트 fixture로 취급한다고 문서화했다.
+- `docs/conventions/backend/git.md`에 `--no-verify`는 개발자의 명시적 허락 없이 사용하지 않는다고 명시했다.
+- Applied: `git config core.hooksPath .githooks`.
+- Verification: `git hook run commit-msg -- <valid-message-file>` 통과.
+- Verification: `git hook run commit-msg -- <invalid-message-file>` 실패 확인.
+- Verification: `git diff --check -- .githooks scripts/git docs/conventions/backend/git.md tasks/todo.md tasks/lessons.md` 통과.
+
+## 2026-05-19 Javadoc 주석 이해 기준 추가
+- [x] 기존 BE Javadoc 컨벤션 확인
+- [x] 다른 개발자가 코드 책임과 사용 맥락을 이해할 수 있어야 한다는 기준 추가
+- [x] 루트 agent 안내에 Javadoc 작성 품질 기준 반영
+- [x] 문서 diff 공백 검증
+
+### Review
+- `docs/conventions/backend/implementation-patterns.md`에 Javadoc 주석 컨벤션 섹션을 추가했다.
+- 클래스, 인터페이스, enum, record, 생성자, 메서드, 내부 helper, 테스트 fixture/helper의 Javadoc 작성 기준을 구체화했다.
+- Javadoc이 코드의 책임, 사용 맥락, 입력, 출력, 부작용, 실패 조건을 설명해야 한다는 기준을 `AGENTS.md`와 `CLAUDE.md`에도 반영했다.
+- 검증: `git diff --check -- AGENTS.md CLAUDE.md docs/conventions/backend/implementation-patterns.md tasks/todo.md` 통과.
+
 ## 2026-04-12 staging 파일 업로드 200 응답 후 실패 조사
 - [x] 업로드 API 요청/응답 계약 확인
 - [x] 파일 저장소 설정과 staging 환경 변수 흐름 확인
@@ -436,4 +505,15 @@
 ### Review
 - 이슈 단위 작업이 완료되어 PR 병합 또는 배포 가능한 상태가 되면 Notion `백엔드 Relase Note`를 먼저 생성/수정하고, 그 뒤에만 동일 버전의 GitHub 태그를 생성/푸시하도록 규칙을 추가했다.
 - 태그 대상은 단순 `HEAD`가 아니라 해당 이슈 릴리즈 범위의 마지막 커밋 또는 PR merge commit으로 명시했다.
+- 검증: `git diff --check -- docs/conventions/backend/git.md tasks/todo.md` 통과, Notion `git 컨벤션` 페이지 재조회로 반영 확인.
+
+## 2026-04-28 푸쉬 단위 릴리즈 태그 규칙 수정
+
+- [x] 로컬 Git 컨벤션 문서의 태그 절차를 이슈 단위에서 푸쉬 단위로 수정
+- [x] Notion Git 컨벤션 문서의 동일 절차 수정
+- [x] 문서 diff와 Notion 반영 상태 검증
+
+### Review
+- 릴리즈 태그 기준을 이슈 단위에서 푸시할 변경 묶음 기준으로 변경했다.
+- 태그 대상은 해당 푸시 범위의 마지막 커밋 또는 PR merge commit으로 지정하도록 명시했다.
 - 검증: `git diff --check -- docs/conventions/backend/git.md tasks/todo.md` 통과, Notion `git 컨벤션` 페이지 재조회로 반영 확인.
