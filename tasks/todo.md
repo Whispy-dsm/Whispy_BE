@@ -1,5 +1,21 @@
 # 작업 로그
 
+## 2026-05-20 Backend release note and develop tag
+
+- [x] Confirm latest backend release tag
+- [x] Create Notion backend release note for `v1.2.0`
+- [x] Record correction that develop STAG releases also require backend release note and tag
+- [x] Commit and push release bookkeeping
+- [ ] Create and push `v1.2.0` tag on develop release commit
+- [ ] Verify remote tag target
+
+### Review
+
+- Notion release note: `https://www.notion.so/366fcffdd18a8185ab24e9211de74871`
+- Version: `v1.2.0`
+- Status: `STAG`
+- Rule correction: `develop` is also a deploy target, so a backend release note and tag are required before treating the push as complete. When the same release later reaches `main`, keep the same version number.
+
 ## 2026-05-20 Docker boot jar selection for staging deploy
 
 - [x] Inspect failed staging container logs
