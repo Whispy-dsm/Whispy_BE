@@ -1,5 +1,23 @@
 # 작업 로그
 
+## 2026-05-20 Docker boot jar selection for staging deploy
+
+- [x] Inspect failed staging container logs
+- [x] Confirm Dockerfile selected the first `build/libs/*.jar`
+- [x] Confirm `-plain.jar` has no executable manifest while boot jar has `Main-Class`
+- [x] Update Dockerfile to select non-plain Spring Boot executable jar
+- [x] Verify jar selection logic selects the executable jar
+- [x] Commit and push develop deploy fix
+
+### Review
+
+- Cause: Dockerfile copied `head -1` from `build/libs/*.jar`; Gradle creates both `Whispy_BE-0.0.1-SNAPSHOT-plain.jar` and executable `Whispy_BE-0.0.1-SNAPSHOT.jar`.
+- Impact: `Whispy_BE-0.0.1-SNAPSHOT-plain.jar` sorted first and became `app.jar`, so the container failed with `no main manifest attribute, in app.jar`.
+- Fix: Dockerfile now selects a jar that is not `*-plain.jar` and fails explicitly if no executable jar candidate exists.
+- Verification: local Docker Desktop was unavailable, so Docker image build could not run locally.
+- Verification: Bash selection logic returned `build/libs/Whispy_BE-0.0.1-SNAPSHOT.jar`.
+- Verification: executable jar manifest has `Main-Class: org.springframework.boot.loader.launch.JarLauncher`; `-plain.jar` manifest has no `Main-Class`.
+
 ## 2026-05-20 CI login integration Redis isolation
 
 - [x] Inspect GitHub Actions failing tests
