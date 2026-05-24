@@ -77,7 +77,7 @@ public class UserController implements UserApiDocument {
     /**
      * 새로운 사용자 회원가입을 처리합니다.
      *
-     * @param request 이메일, 비밀번호, 이름, 프로필 정보를 포함한 회원가입 요청
+     * @param request 이메일, 비밀번호, 이름, 성별, FCM 토큰을 포함한 회원가입 요청
      */
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
