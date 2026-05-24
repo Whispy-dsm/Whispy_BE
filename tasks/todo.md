@@ -1,5 +1,23 @@
 # 작업 로그
 
+## 2026-05-24 Remove signup profile image input
+
+- [x] Inspect signup request DTO, controller, API document, service, and unit tests.
+- [x] Remove `profileImageUrl` from local signup request contract.
+- [x] Save the configured default profile image during signup.
+- [x] Update focused signup service regression coverage.
+- [x] Run focused Gradle test and diff checks.
+
+### Review
+
+- Removed `profileImageUrl` / `profile_image_url` from `RegisterRequest`, so local `/users/register` no longer accepts profile image URL as part of the signup contract.
+- Simplified `UserRegisterService` so local signup always stores `DefaultImageProperties.defaultImageUrl()`.
+- Updated `UserController` Javadoc for the register endpoint to remove profile info from the request description.
+- Updated `UserRegisterServiceTest` constructor calls and added a regression assertion that the saved `User.profileImageUrl()` is the configured default image.
+- Verification: `.\gradlew.bat cleanTest test --tests whispy_server.whispy.domain.user.application.service.unit.UserRegisterServiceTest --no-daemon --console=plain --stacktrace` passed.
+- Verification: `git diff --check -- <changed signup files>` passed with only CRLF warnings.
+- Remaining risk: full test suite was not run; the focused signup service test and compile path passed.
+
 ## 2026-05-20 Backend release note and develop tag
 
 - [x] Confirm latest backend release tag
