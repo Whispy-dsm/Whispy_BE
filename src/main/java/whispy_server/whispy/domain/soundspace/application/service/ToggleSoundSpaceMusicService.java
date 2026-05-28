@@ -2,6 +2,7 @@ package whispy_server.whispy.domain.soundspace.application.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import whispy_server.whispy.domain.music.application.port.out.QueryMusicPort;
 import whispy_server.whispy.domain.soundspace.application.port.in.ToggleSoundSpaceMusicUseCase;
 import whispy_server.whispy.domain.soundspace.application.port.out.DeleteSoundSpaceMusicPort;
@@ -29,6 +30,7 @@ public class ToggleSoundSpaceMusicService implements ToggleSoundSpaceMusicUseCas
     private final UserFacadeUseCase userFacadeUseCase;
 
     @UserAction("사운드 스페이스 음악 토글")
+    @Transactional
     @Override
     public void execute(Long musicId) {
         User currentUser = userFacadeUseCase.currentUser();

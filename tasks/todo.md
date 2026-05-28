@@ -1,5 +1,23 @@
 # 작업 로그
 
+## 2026-05-28 SoundSpace toggle delete transaction fix
+
+- [x] Trace the production stack from controller to persistence adapter.
+- [x] Compare soundspace toggle transaction handling with the music-like toggle flow.
+- [x] Create GitHub issue #139 for the production transaction failure.
+- [x] Add a transaction boundary to the soundspace toggle use case.
+- [x] Add focused regression coverage for remove-branch behavior and transaction annotation.
+- [x] Run formatting, focused tests, and diff checks.
+- [x] Record changed files, simplifications, verification evidence, and remaining risks.
+
+### Review
+
+- Changed `ToggleSoundSpaceMusicService.execute` to run inside a Spring transaction so the derived JPA delete method has an active `EntityManager` transaction.
+- Added regression coverage for the already-added music removal branch and for preserving the service transaction boundary.
+- Simplified the test fixture setup by extracting a shared `testUser()` helper.
+- Verification: `.\gradlew.bat cleanTest test --tests "whispy_server.whispy.domain.soundspace.application.service.unit.ToggleSoundSpaceMusicServiceTest"` passed.
+- Remaining risk: full test suite was not run; the fix is scoped to the soundspace toggle use case and covered by the focused unit test.
+
 ## 2026-05-24 Remove signup profile image input
 
 - [x] Inspect signup request DTO, controller, API document, service, and unit tests.
