@@ -19,6 +19,7 @@ import whispy_server.whispy.global.annotation.UserAction;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 현재/이전/이전이전 기간의 집중 시간을 비교 지표로 계산하는 서비스.
@@ -83,7 +84,13 @@ public class GetPeriodComparisonStatisticsService implements GetPeriodComparison
         );
 
         return sessions.stream()
-                .mapToInt(s -> s.durationSeconds() / TimeConstants.SECONDS_PER_MINUTE)
+                .collect(Collectors.groupingBy(
+                        session -> session.startedAt().toLocalDate(),
+                        Collectors.summingInt(FocusSessionDto::durationSeconds)
+                ))
+                .values()
+                .stream()
+                .mapToInt(seconds -> seconds / TimeConstants.SECONDS_PER_MINUTE)
                 .sum();
     }
 
