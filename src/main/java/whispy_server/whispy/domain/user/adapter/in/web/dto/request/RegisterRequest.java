@@ -14,7 +14,6 @@ import whispy_server.whispy.domain.user.model.types.Gender;
  * @param email 이메일 주소
  * @param password 비밀번호 (8자 이상, 숫자 및 특수문자 포함)
  * @param name 사용자 이름 (1-30자)
- * @param profileImageUrl 프로필 이미지 URL (선택)
  * @param gender 성별 (선택)
  * @param fcmToken Firebase Cloud Messaging 토큰 (선택)
  * @param isEventAgreed 이벤트 알림 수신 동의 여부
@@ -38,10 +37,6 @@ public record RegisterRequest(
         @NotBlank
         String name,
 
-        @Schema(name = "profile_image_url", description = "이미지 URL", example = "https://example.com/profile.jpg")
-        @Size(max = 500)
-        String profileImageUrl,
-
         @Schema(name = "gender", description = "자신의 성 ( ENUM 형태 ) ")
         Gender gender,
 
@@ -55,7 +50,7 @@ public record RegisterRequest(
     @Override
     public String toString() {
         return "RegisterRequest[email=***, password=***, name=" + name +
-               ", profileImageUrl=" + profileImageUrl + ", gender=" + gender +
-               ", fcmToken=***, isEventAgreed=" + isEventAgreed + "]";
+               ", gender=" + gender + ", fcmToken=***, isEventAgreed=" +
+               isEventAgreed + "]";
     }
 }

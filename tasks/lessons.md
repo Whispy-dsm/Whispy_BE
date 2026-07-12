@@ -22,4 +22,11 @@
 - 2026-04-14: `$team` worker pane이 아예 task protocol에 못 들어가면 먼저 worker CLI 인증 상태를 확인한다. Codex는 로그인 화면, Claude는 `Please run /login` / 401 인증 오류로 멈출 수 있고, 이 경우 ACK/claim 실패를 runtime 버그로만 보면 안 된다.
 - 2026-04-14: OMX team worker launch args는 `config.toml`의 `[env]`만으로는 런타임 shell에 그대로 반영되지 않을 수 있다. worker bypass 플래그가 꼭 필요하면 `OMX_TEAM_WORKER_LAUNCH_ARGS=... omx team ...`처럼 실행 시점 shell env로도 넘겨서 검증한다.
 - 2026-04-16: 이 저장소에서 이슈 기반 작업을 커밋할 때는 한 이슈라도 변경 책임을 가능한 범위에서 쪼갠다. 최소한 `test`, `controller/dto/doc`, `service/port/persistence`는 분리 검토하고, 한 번에 뭉치지 않는다.
+- 2026-05-19: Backend hook/보안 규칙을 제안할 때는 실제 노출 파일이 있다고 가정하지 않는다. tracked 파일명, 현재 설정 내용, 테스트 더미 값, application.yml 히스토리 검사 결과를 근거로 future guard만 설계한다.
+- 2026-05-20: 사용자가 로컬 hook 범위를 줄이겠다고 하면 보안/컨벤션 pre-commit guard를 유지하려고 설득하기보다 요청 범위대로 commit-msg 같은 명시된 hook만 남긴다.
+- 2026-05-20: CI에서 테스트를 다시 켤 때는 로컬에 떠 있는 Redis/MySQL 같은 서비스에 기대어 통과한 integration test가 없는지 확인한다. 로그인처럼 정상 경로에서 외부 저장소를 타는 테스트는 test profile fake나 CI service를 명시한다.
+- 2026-05-20: Spring Boot Dockerfile에서 `build/libs/*.jar | head -1`처럼 첫 번째 JAR를 고르면 `-plain.jar`가 실행 JAR로 들어갈 수 있다. 배포 이미지는 `*-plain.jar`를 제외하거나 `bootJar` 산출물을 명시적으로 선택한다.
+- 2026-05-20: `develop`도 STAG 배포 대상 브랜치이므로 백엔드 배포가 성공하면 Notion `백엔드 Relase Note`와 Git 태그를 남긴다. 이후 같은 변경 묶음을 `main`에 반영할 때는 새 번호를 만들지 말고 같은 릴리즈 버전을 유지한다.
 - 2026-04-20: 응답에 표시용 상대 시간이 필요해 보여도 백엔드는 먼저 원천 데이터(`createdAt` 등)를 내려주는 단순한 계약을 검토한다. 클라이언트 표시 정책이면 백엔드에서 `timeAgo` 같은 문구를 만들지 않는다.
+- 2026-07-12: Orca/Codex 플러그인 재설치를 진단할 때 manifest와 캐시 복구 코드만 보고 자동 설치 주체를 단정하지 않는다. 현재 `CODEX_HOME`, 세션에 이미 주입된 스킬, Orca의 system-to-runtime `config.toml` 병합, 공유 캐시를 한 시퀀스로 확인한 뒤 원인과 후속 현상을 구분한다.
+- 2026-07-12: 삭제 목적의 변경은 커밋 메시지에서 "정리"처럼 완화하지 말고 "삭제"로 명확히 표현한다. 이슈 작업의 운영 코드와 검증 코드는 `fix`와 `test` 커밋으로 분리한다.

@@ -1,5 +1,187 @@
 # 작업 로그
 
+## 2026-07-12 Current worktree atomic commits (corrected)
+
+- [x] Inspect every current worktree change and determine independent commit boundaries.
+- [x] Split issue #140 production code and regression tests into `fix` (`baf2d53`) and `test` (`da658dc`) commits.
+- [x] Commit the local OMO directory ignore rule (`821ac5e`).
+- [x] Commit deletion of obsolete analysis and cache reports (`2b35efe`).
+- [x] Commit the Orca/Codex plugin-diagnosis lesson and this work record.
+- [x] Verify the created commits and confirm the worktree is clean.
+
+### Review
+
+- Created independent, revertable commits for the #140 fix and tests, configuration hygiene, report deletion, and the diagnostic lesson.
+- Correction: renamed the former report-cleanup commit to explicitly state deletion and split the former `fix ( #140 )` test files into a separate `test ( #140 )` commit.
+- Verification: `git diff --cached --check` passed for every staged unit, and the repository commit-message hook accepted every recreated commit. `./gradlew.bat test` for the three issue #140 test classes exited `0` with `BUILD SUCCESSFUL in 1m 12s`; 11 focused tests passed with zero failures or errors. The final worktree status is clean.
+
+## 2026-07-12 Develop CI and main merge
+
+- [x] Confirm the local develop commit range, branch, and clean worktree before publishing.
+- [ ] Push the verified develop commits to origin.
+- [ ] Confirm the GitHub Actions run triggered by the pushed develop head succeeds.
+- [ ] Merge the verified develop head into main and push origin/main.
+- [ ] Verify local and remote develop/main refs after publishing.
+
+### Review
+
+- In progress: main merge is explicitly conditional on the GitHub Actions result for the pushed develop head.
+
+## 2026-05-28 SoundSpace toggle delete transaction fix
+
+- [x] Trace the production stack from controller to persistence adapter.
+- [x] Compare soundspace toggle transaction handling with the music-like toggle flow.
+- [x] Create GitHub issue #139 for the production transaction failure.
+- [x] Add a transaction boundary to the soundspace toggle use case.
+- [x] Add focused regression coverage for remove-branch behavior and transaction annotation.
+- [x] Run formatting, focused tests, and diff checks.
+- [x] Record changed files, simplifications, verification evidence, and remaining risks.
+
+### Review
+
+- Changed `ToggleSoundSpaceMusicService.execute` to run inside a Spring transaction so the derived JPA delete method has an active `EntityManager` transaction.
+- Added regression coverage for the already-added music removal branch and for preserving the service transaction boundary.
+- Simplified the test fixture setup by extracting a shared `testUser()` helper.
+- Verification: `.\gradlew.bat cleanTest test --tests "whispy_server.whispy.domain.soundspace.application.service.unit.ToggleSoundSpaceMusicServiceTest"` passed.
+- Remaining risk: full test suite was not run; the fix is scoped to the soundspace toggle use case and covered by the focused unit test.
+
+## 2026-05-24 Remove signup profile image input
+
+- [x] Inspect signup request DTO, controller, API document, service, and unit tests.
+- [x] Remove `profileImageUrl` from local signup request contract.
+- [x] Save the configured default profile image during signup.
+- [x] Update focused signup service regression coverage.
+- [x] Run focused Gradle test and diff checks.
+
+### Review
+
+- Removed `profileImageUrl` / `profile_image_url` from `RegisterRequest`, so local `/users/register` no longer accepts profile image URL as part of the signup contract.
+- Simplified `UserRegisterService` so local signup always stores `DefaultImageProperties.defaultImageUrl()`.
+- Updated `UserController` Javadoc for the register endpoint to remove profile info from the request description.
+- Updated `UserRegisterServiceTest` constructor calls and added a regression assertion that the saved `User.profileImageUrl()` is the configured default image.
+- Verification: `.\gradlew.bat cleanTest test --tests whispy_server.whispy.domain.user.application.service.unit.UserRegisterServiceTest --no-daemon --console=plain --stacktrace` passed.
+- Verification: `git diff --check -- <changed signup files>` passed with only CRLF warnings.
+- Remaining risk: full test suite was not run; the focused signup service test and compile path passed.
+
+## 2026-05-20 Backend release note and develop tag
+
+- [x] Confirm latest backend release tag
+- [x] Create Notion backend release note for `v1.2.0`
+- [x] Record correction that develop STAG releases also require backend release note and tag
+- [x] Commit and push release bookkeeping
+- [ ] Create and push `v1.2.0` tag on develop release commit
+- [ ] Verify remote tag target
+
+### Review
+
+- Notion release note: `https://www.notion.so/366fcffdd18a8185ab24e9211de74871`
+- Version: `v1.2.0`
+- Status: `STAG`
+- Rule correction: `develop` is also a deploy target, so a backend release note and tag are required before treating the push as complete. When the same release later reaches `main`, keep the same version number.
+
+## 2026-05-20 Docker boot jar selection for staging deploy
+
+- [x] Inspect failed staging container logs
+- [x] Confirm Dockerfile selected the first `build/libs/*.jar`
+- [x] Confirm `-plain.jar` has no executable manifest while boot jar has `Main-Class`
+- [x] Update Dockerfile to select non-plain Spring Boot executable jar
+- [x] Verify jar selection logic selects the executable jar
+- [x] Commit and push develop deploy fix
+
+### Review
+
+- Cause: Dockerfile copied `head -1` from `build/libs/*.jar`; Gradle creates both `Whispy_BE-0.0.1-SNAPSHOT-plain.jar` and executable `Whispy_BE-0.0.1-SNAPSHOT.jar`.
+- Impact: `Whispy_BE-0.0.1-SNAPSHOT-plain.jar` sorted first and became `app.jar`, so the container failed with `no main manifest attribute, in app.jar`.
+- Fix: Dockerfile now selects a jar that is not `*-plain.jar` and fails explicitly if no executable jar candidate exists.
+- Verification: local Docker Desktop was unavailable, so Docker image build could not run locally.
+- Verification: Bash selection logic returned `build/libs/Whispy_BE-0.0.1-SNAPSHOT.jar`.
+- Verification: executable jar manifest has `Main-Class: org.springframework.boot.loader.launch.JarLauncher`; `-plain.jar` manifest has no `Main-Class`.
+
+## 2026-05-20 CI login integration Redis isolation
+
+- [x] Inspect GitHub Actions failing tests
+- [x] Identify successful login path depends on Redis-backed refresh token repository
+- [x] Add test-only in-memory refresh token repository for integration tests
+- [x] Run focused integration tests with Redis port unavailable
+- [x] Run full clean build verification
+- [x] Commit and push develop fix
+
+### Review
+
+- 원인: GitHub Actions runner에는 Redis가 없고, 정상 로그인 경로는 refresh token 저장을 위해 Redis-backed `RefreshTokenRepository`를 호출한다.
+- 수정: `IntegrationTestSupport`에서 test-only in-memory `RefreshTokenRepository`를 우선 주입하도록 했다.
+- 검증: `SPRING_DATA_REDIS_PORT=6399 .\gradlew.bat test --tests "whispy_server.whispy.domain.user.adapter.in.web.controller.integration.UserLoginIntegrationTest" --tests "whispy_server.whispy.domain.payment.adapter.in.web.controller.integration.SubscriptionControllerIntegrationTest" --no-daemon --console=plain` 통과.
+- 검증: `SPRING_DATA_REDIS_PORT=6399 .\gradlew.bat clean build --no-daemon --console=plain` 통과.
+
+## 2026-05-20 Git hook pre-commit removal
+
+- [x] Remove the repo-local `pre-commit` hook
+- [x] Remove the unused pre-commit checker script
+- [x] Update Git hook documentation and task notes
+- [x] Verify `commit-msg` still works
+
+### Review
+
+- GitHub issue: `#137` (`https://github.com/Whispy-dsm/Whispy_BE/issues/137`)
+- Branch: `Feature/137-ci-test-commit-msg-hook` from `origin/develop`
+- `.githooks/pre-commit`을 삭제했다.
+- `scripts/git/pre_commit_checks.ps1`를 삭제했다.
+- `docs/conventions/backend/git.md`는 `commit-msg`만 로컬 hook으로 사용한다고 정리했다.
+- 검증: `git hook run commit-msg -- <valid-message-file>` 통과.
+- 검증: `git hook run commit-msg -- <invalid-message-file>` 실패 확인.
+- 검증: `.githooks/pre-commit`과 `scripts/git/pre_commit_checks.ps1`가 없는 것을 확인했다.
+- 검증: `git diff --check -- .githooks scripts/git docs/conventions/backend/git.md tasks/todo.md tasks/lessons.md` 통과.
+
+## 2026-05-19 GitHub Actions test build inclusion
+
+- [x] Confirm current CI Gradle build step
+- [x] Remove `-x test` so GitHub Actions build runs tests
+- [x] Validate workflow diff and Gradle test behavior
+
+### Review
+
+- `.github/workflows/gradle.yml`의 `Build with Gradle` 명령에서 `-x test`를 제거했다.
+- 이제 GitHub Actions의 `./gradlew clean build`가 Gradle `test` 태스크를 포함해서 실행한다.
+- 검증: `git diff --check -- .github/workflows/gradle.yml tasks/todo.md` 통과.
+- 검증: `.\gradlew.bat test --no-daemon --console=plain` 통과.
+- 검증: `.\gradlew.bat build --no-daemon --console=plain` 통과.
+- 검증: `.\gradlew.bat clean build --no-daemon --console=plain` 통과.
+
+## 2026-05-19 Backend local git hooks
+
+- [x] 실제 secret 노출 여부와 tracked 설정 파일 확인
+- [x] `commit-msg` hook으로 백엔드 커밋 메시지 형식 검증 구현
+- [x] `pre-commit` hook은 사용하지 않도록 정리
+- [x] `pre-push` hook은 만들지 않도록 결정
+- [x] `core.hooksPath`를 `.githooks`로 적용
+- [x] 대표 hook 실행 경로 검증
+- [x] 문서와 Review 기록
+
+### Review
+
+- `.githooks/commit-msg`만 남겼다.
+- `scripts/git/validate_commit_msg.ps1`는 `<타입> : <한글 설명>` 또는 `<타입> ( #번호 ) : <한글 설명>` 형식을 검사한다.
+- `pre-commit` hook과 전용 검사 스크립트는 삭제했다.
+- `pre-push` hook은 만들지 않았다.
+- `src/main/resources/application.yml`은 placeholder 설정 파일로 정상 추적 대상이며, `src/test/resources/application-test.yml`의 test/fake 값은 테스트 fixture로 취급한다고 문서화했다.
+- `docs/conventions/backend/git.md`에 `--no-verify`는 개발자의 명시적 허락 없이 사용하지 않는다고 명시했다.
+- Applied: `git config core.hooksPath .githooks`.
+- Verification: `git hook run commit-msg -- <valid-message-file>` 통과.
+- Verification: `git hook run commit-msg -- <invalid-message-file>` 실패 확인.
+- Verification: `git diff --check -- .githooks scripts/git docs/conventions/backend/git.md tasks/todo.md tasks/lessons.md` 통과.
+
+## 2026-05-19 Javadoc 주석 이해 기준 추가
+- [x] 기존 BE Javadoc 컨벤션 확인
+- [x] 다른 개발자가 코드 책임과 사용 맥락을 이해할 수 있어야 한다는 기준 추가
+- [x] 루트 agent 안내에 Javadoc 작성 품질 기준 반영
+- [x] 문서 diff 공백 검증
+
+### Review
+- `docs/conventions/backend/implementation-patterns.md`에 Javadoc 주석 컨벤션 섹션을 추가했다.
+- 클래스, 인터페이스, enum, record, 생성자, 메서드, 내부 helper, 테스트 fixture/helper의 Javadoc 작성 기준을 구체화했다.
+- Javadoc이 코드의 책임, 사용 맥락, 입력, 출력, 부작용, 실패 조건을 설명해야 한다는 기준을 `AGENTS.md`와 `CLAUDE.md`에도 반영했다.
+- 검증: `git diff --check -- AGENTS.md CLAUDE.md docs/conventions/backend/implementation-patterns.md tasks/todo.md` 통과.
+
 ## 2026-04-12 staging 파일 업로드 200 응답 후 실패 조사
 - [x] 업로드 API 요청/응답 계약 확인
 - [x] 파일 저장소 설정과 staging 환경 변수 흐름 확인
@@ -436,4 +618,15 @@
 ### Review
 - 이슈 단위 작업이 완료되어 PR 병합 또는 배포 가능한 상태가 되면 Notion `백엔드 Relase Note`를 먼저 생성/수정하고, 그 뒤에만 동일 버전의 GitHub 태그를 생성/푸시하도록 규칙을 추가했다.
 - 태그 대상은 단순 `HEAD`가 아니라 해당 이슈 릴리즈 범위의 마지막 커밋 또는 PR merge commit으로 명시했다.
+- 검증: `git diff --check -- docs/conventions/backend/git.md tasks/todo.md` 통과, Notion `git 컨벤션` 페이지 재조회로 반영 확인.
+
+## 2026-04-28 푸쉬 단위 릴리즈 태그 규칙 수정
+
+- [x] 로컬 Git 컨벤션 문서의 태그 절차를 이슈 단위에서 푸쉬 단위로 수정
+- [x] Notion Git 컨벤션 문서의 동일 절차 수정
+- [x] 문서 diff와 Notion 반영 상태 검증
+
+### Review
+- 릴리즈 태그 기준을 이슈 단위에서 푸시할 변경 묶음 기준으로 변경했다.
+- 태그 대상은 해당 푸시 범위의 마지막 커밋 또는 PR merge commit으로 지정하도록 명시했다.
 - 검증: `git diff --check -- docs/conventions/backend/git.md tasks/todo.md` 통과, Notion `git 컨벤션` 페이지 재조회로 반영 확인.

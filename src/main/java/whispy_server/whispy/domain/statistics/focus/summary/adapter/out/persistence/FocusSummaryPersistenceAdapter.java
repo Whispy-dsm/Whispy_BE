@@ -1,19 +1,26 @@
 package whispy_server.whispy.domain.statistics.focus.summary.adapter.out.persistence;
 
 import com.querydsl.core.types.Projections;
+import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.core.types.dsl.NumberExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import whispy_server.whispy.domain.focussession.adapter.out.entity.QFocusSessionJpaEntity;
+import whispy_server.whispy.domain.focussession.model.types.FocusTag;
 import whispy_server.whispy.domain.statistics.common.constants.TimeConstants;
 import whispy_server.whispy.domain.statistics.focus.summary.adapter.out.dto.FocusAggregationDto;
 import whispy_server.whispy.domain.statistics.focus.summary.application.port.out.QueryFocusStatisticsPort;
 import whispy_server.whispy.domain.statistics.shared.adapter.out.dto.focus.FocusSessionDto;
 import whispy_server.whispy.domain.statistics.focus.summary.adapter.out.dto.TagMinutesDto;
 
+import java.sql.Date;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 집중 요약 통계 영속성 어댑터.
@@ -62,12 +69,8 @@ public class FocusSummaryPersistenceAdapter implements QueryFocusStatisticsPort 
     public FocusAggregationDto aggregateByPeriod(Long userId, LocalDateTime start, LocalDateTime end) {
         QFocusSessionJpaEntity focusSession = QFocusSessionJpaEntity.focusSessionJpaEntity;
 
-        FocusAggregationDto result = jpaQueryFactory
-                .select(Projections.constructor(
-                        FocusAggregationDto.class,
-                        focusSession.count().intValue(),
-                        focusSession.durationSeconds.sum().divide(60).coalesce(0).intValue()
-                ))
+        Long totalCount = jpaQueryFactory
+                .select(focusSession.count())
                 .from(focusSession)
                 .where(
                         focusSession.userId.eq(userId),
@@ -75,7 +78,10 @@ public class FocusSummaryPersistenceAdapter implements QueryFocusStatisticsPort 
                 )
                 .fetchOne();
 
-        return result != null ? result : new FocusAggregationDto(0, 0);
+        return new FocusAggregationDto(
+                totalCount != null ? totalCount.intValue() : 0,
+                sumDailyBucketMinutes(userId, start, end)
+        );
     }
 
     @Override
@@ -83,7 +89,7 @@ public class FocusSummaryPersistenceAdapter implements QueryFocusStatisticsPort 
         QFocusSessionJpaEntity focusSession = QFocusSessionJpaEntity.focusSessionJpaEntity;
 
         Integer result = jpaQueryFactory
-                .select(focusSession.durationSeconds.sum().divide(60).coalesce(0).intValue())
+                .select(flooredDurationMinutes(focusSession))
                 .from(focusSession)
                 .where(
                         focusSession.userId.eq(userId),
@@ -100,20 +106,26 @@ public class FocusSummaryPersistenceAdapter implements QueryFocusStatisticsPort 
     @Override
     public List<TagMinutesDto> aggregateByTag(Long userId, LocalDateTime start, LocalDateTime end) {
         QFocusSessionJpaEntity focusSession = QFocusSessionJpaEntity.focusSessionJpaEntity;
+        Map<FocusTag, Integer> tagMinutes = new EnumMap<>(FocusTag.class);
 
-        return jpaQueryFactory
+        jpaQueryFactory
                 .select(Projections.constructor(
                         TagMinutesDto.class,
                         focusSession.tag,
-                        focusSession.durationSeconds.sum().divide(60).intValue()
+                        flooredDurationMinutes(focusSession)
                 ))
                 .from(focusSession)
                 .where(
                         focusSession.userId.eq(userId),
                         focusSession.startedAt.between(start, end)
                 )
-                .groupBy(focusSession.tag)
-                .fetch();
+                .groupBy(Expressions.dateTemplate(Date.class, "DATE({0})", focusSession.startedAt), focusSession.tag)
+                .fetch()
+                .forEach(dto -> tagMinutes.merge(dto.tag(), dto.minutes(), Integer::sum));
+
+        List<TagMinutesDto> result = new ArrayList<>();
+        tagMinutes.forEach((tag, minutes) -> result.add(new TagMinutesDto(tag, minutes)));
+        return result;
     }
 
     @Override
@@ -130,5 +142,45 @@ public class FocusSummaryPersistenceAdapter implements QueryFocusStatisticsPort 
                 .fetchOne();
 
         return count != null ? count.intValue() : 0;
+    }
+
+    /**
+     * 기간 내 날짜별 집중 분 버킷을 합산해 화면 그래프와 같은 총합 정책을 적용합니다.
+     *
+     * @param userId 사용자 ID
+     * @param start  조회 시작 시간
+     * @param end    조회 종료 시간
+     * @return 날짜별로 내림 처리한 집중 분 합계
+     */
+    private int sumDailyBucketMinutes(Long userId, LocalDateTime start, LocalDateTime end) {
+        QFocusSessionJpaEntity focusSession = QFocusSessionJpaEntity.focusSessionJpaEntity;
+
+        return jpaQueryFactory
+                .select(flooredDurationMinutes(focusSession))
+                .from(focusSession)
+                .where(
+                        focusSession.userId.eq(userId),
+                        focusSession.startedAt.between(start, end)
+                )
+                .groupBy(Expressions.dateTemplate(Date.class, "DATE({0})", focusSession.startedAt))
+                .fetch()
+                .stream()
+                .mapToInt(Integer::intValue)
+                .sum();
+    }
+
+    /**
+     * DB별 정수 캐스팅 반올림 차이를 피하기 위해 초 합계를 명시적으로 내림 처리한 분으로 변환합니다.
+     *
+     * @param focusSession 집중 세션 QueryDSL 엔티티 경로
+     * @return 합산된 초를 60으로 나눈 뒤 내림 처리한 분 표현식
+     */
+    private NumberExpression<Integer> flooredDurationMinutes(QFocusSessionJpaEntity focusSession) {
+        return Expressions.numberTemplate(
+                Integer.class,
+                "floor({0} / {1})",
+                focusSession.durationSeconds.sum(),
+                TimeConstants.SECONDS_PER_MINUTE
+        );
     }
 }

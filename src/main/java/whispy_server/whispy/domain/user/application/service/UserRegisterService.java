@@ -35,9 +35,9 @@ public class UserRegisterService implements UserRegisterUseCase {
 
     /**
      * 새로운 사용자를 회원가입 처리합니다.
-     * 이메일 중복 확인, 비밀번호 암호화, FCM 토픽 초기화를 수행합니다.
+     * 이메일 중복 확인, 비밀번호 암호화, 기본 프로필 이미지 지정, FCM 토픽 초기화를 수행합니다.
      *
-     * @param request 회원가입 요청 (이메일, 비밀번호, 이름 등)
+     * @param request 회원가입 요청 (이메일, 비밀번호, 이름, 성별, FCM 토큰 등)
      */
     @Transactional
     @Override
@@ -49,16 +49,13 @@ public class UserRegisterService implements UserRegisterUseCase {
         }
 
         String encodedPassword = passwordEncoder.encode(request.password());
-        String profileImageUrl = request.profileImageUrl();
 
         User user = new User(
                 null,
                 request.email(),
                 encodedPassword,
                 request.name(),
-                profileImageUrl != null && !profileImageUrl.isEmpty()
-                        ? profileImageUrl
-                        : defaultImageProperties.defaultImageUrl(),
+                defaultImageProperties.defaultImageUrl(),
                 request.gender(),
                 Role.USER,
                 DEFAULT_PROVIDER,

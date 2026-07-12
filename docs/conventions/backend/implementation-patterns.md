@@ -7,6 +7,18 @@
 - 새 예외를 추가할 때는 `ErrorCode` enum에 코드를 추가한 뒤 예외 클래스를 생성합니다.
 - 클래스, 인터페이스, enum, record, 생성자, 메서드 위에는 Javadoc을 작성합니다.
 - 내부 helper 메서드도 예외 없이 Javadoc을 작성합니다.
+- Javadoc은 다른 개발자가 작성자에게 묻지 않아도 코드의 책임, 사용 맥락, 입력, 출력, 부작용, 실패 조건을 이해할 수 있게 작성합니다.
+
+## Javadoc 주석 컨벤션
+
+- 클래스, 인터페이스, enum, record Javadoc에는 해당 타입의 도메인 책임, 소속 layer, 협력 객체, 사용되는 대표 흐름을 설명합니다.
+- 생성자와 메서드 Javadoc에는 무엇을 하는지, 왜 필요한지, 주요 parameter 의미, return 의미, 발생 가능한 예외 또는 실패 조건을 설명합니다.
+- Service, UseCase, Port, Adapter는 트랜잭션 경계, 외부 시스템 연동, 저장소 접근, 이벤트/알림 발행 같은 부작용을 Javadoc에 명시합니다.
+- Controller와 ApiDocument는 요청/응답 계약, 인증/권한 전제, validation 실패 조건, 호출되는 use case를 이해할 수 있게 작성합니다.
+- 내부 helper 메서드도 단순히 구현을 반복하지 말고, public 흐름 안에서 왜 분리되었는지와 어떤 불변식 또는 예외 처리를 보장하는지 설명합니다.
+- 테스트 fixture/helper 메서드는 테스트 시나리오에서 어떤 상태를 준비하는지 Javadoc으로 설명합니다.
+- 단순히 코드 한 줄을 한국어로 반복하지 않습니다. 예를 들어 “사용자를 조회한다”보다 “토큰 재발급 전에 refresh token의 소유 사용자를 조회하고, 탈퇴/비활성 계정이면 인증 흐름을 중단한다”처럼 의도와 경계를 설명합니다.
+- Lombok, Spring, JPA, security annotation처럼 선언만으로 동작이 숨겨지는 코드는 annotation이 만드는 런타임 동작이나 제약을 Javadoc에 보완합니다.
 
 ## 네이밍 컨벤션
 

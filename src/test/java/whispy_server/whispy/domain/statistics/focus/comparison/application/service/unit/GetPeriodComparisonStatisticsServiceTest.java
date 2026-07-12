@@ -169,6 +169,39 @@ class GetPeriodComparisonStatisticsServiceTest {
     }
 
     @Test
+    @DisplayName("기간 비교 집중 시간은 일별 버킷 분 합계 정책을 사용한다")
+    void whenSessionsHaveRemainingSeconds_thenUsesDailyBucketMinutes() {
+        // given
+        LocalDate testDate = LocalDate.of(2024, 6, 15);
+        User user = createUser();
+
+        given(userFacadeUseCase.currentUser()).willReturn(user);
+        given(queryFocusComparisonPort.findByUserIdAndPeriod(eq(TEST_USER_ID), any(), any()))
+                .willReturn(
+                        List.of(
+                                createSession(LocalDateTime.of(2024, 7, 1, 9, 0), 175),
+                                createSession(LocalDateTime.of(2024, 7, 1, 10, 0), 175),
+                                createSession(LocalDateTime.of(2024, 7, 2, 9, 0), 350),
+                                createSession(LocalDateTime.of(2024, 7, 3, 9, 0), 180)
+                        ),
+                        Collections.emptyList(),
+                        Collections.emptyList()
+                );
+
+        // when
+        PeriodComparisonResponse response = getPeriodComparisonStatisticsService.execute(
+                FocusPeriodType.YEAR,
+                testDate
+        );
+
+        // then
+        assertThat(response.currentPeriodMinutes()).isEqualTo(13);
+        assertThat(response.previousPeriodMinutes()).isEqualTo(0);
+        assertThat(response.twoPeriodAgoMinutes()).isEqualTo(0);
+        assertThat(response.differenceFromPrevious()).isEqualTo(13);
+    }
+
+    @Test
     @DisplayName("MONTH 기간의 비교가 정상 동작한다")
     void whenMonthPeriod_thenComparisonWorksCorrectly() {
         // given
@@ -251,13 +284,24 @@ class GetPeriodComparisonStatisticsServiceTest {
      */
     private FocusSessionDto createSession(int durationMinutes) {
         LocalDateTime startedAt = LocalDateTime.of(2024, 1, 15, 9, 0);
-        LocalDateTime endedAt = startedAt.plusMinutes(durationMinutes);
+        return createSession(startedAt, durationMinutes * 60);
+    }
+
+    /**
+     * 시작 시각과 초 단위 지속 시간을 지정해 테스트용 집중 세션을 생성합니다.
+     *
+     * @param startedAt 집중 시작 시각
+     * @param durationSeconds 집중 지속 시간(초)
+     * @return 생성된 집중 세션 DTO
+     */
+    private FocusSessionDto createSession(LocalDateTime startedAt, int durationSeconds) {
+        LocalDateTime endedAt = startedAt.plusSeconds(durationSeconds);
         return new FocusSessionDto(
                 1L,
                 TEST_USER_ID,
                 startedAt,
                 endedAt,
-                durationMinutes * 60,
+                durationSeconds,
                 FocusTag.WORK,
                 LocalDateTime.now()
         );

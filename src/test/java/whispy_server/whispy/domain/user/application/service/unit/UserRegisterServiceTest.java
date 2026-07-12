@@ -4,6 +4,7 @@ import whispy_server.whispy.domain.user.application.service.UserRegisterService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -13,14 +14,14 @@ import whispy_server.whispy.domain.topic.application.port.in.InitializeTopicsUse
 import whispy_server.whispy.domain.user.adapter.in.web.dto.request.RegisterRequest;
 import whispy_server.whispy.domain.user.application.port.out.ExistsUserPort;
 import whispy_server.whispy.domain.user.application.port.out.UserSavePort;
+import whispy_server.whispy.domain.user.model.User;
 import whispy_server.whispy.domain.user.model.types.Gender;
 import whispy_server.whispy.global.exception.domain.user.UserAlreadyExistException;
 import whispy_server.whispy.global.file.DefaultImageProperties;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
@@ -130,7 +131,6 @@ class UserRegisterServiceTest {
                 TEST_EMAIL,
                 TEST_PASSWORD,
                 "TestUser",
-                "https://example.com/profile.jpg",
                 Gender.MALE,
                 null, // FCM 토큰 없음
                 true
@@ -147,18 +147,11 @@ class UserRegisterServiceTest {
     }
 
     @Test
-    @DisplayName("프로필 이미지가 없는 경우 기본 이미지를 사용한다")
-    void whenNoProfileImage_thenUsesDefaultImage() {
+    @DisplayName("회원가입 시 요청 이미지 없이 기본 프로필 이미지를 사용한다")
+    void whenRegistering_thenUsesDefaultImage() {
         // given
-        RegisterRequest request = new RegisterRequest(
-                TEST_EMAIL,
-                TEST_PASSWORD,
-                "TestUser",
-                null, // 프로필 이미지 없음
-                Gender.MALE,
-                TEST_FCM_TOKEN,
-                true
-        );
+        RegisterRequest request = createRegisterRequest(true);
+        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
 
         given(existsUserPort.existsByEmail(TEST_EMAIL)).willReturn(false);
         given(passwordEncoder.encode(TEST_PASSWORD)).willReturn(ENCODED_PASSWORD);
@@ -168,7 +161,9 @@ class UserRegisterServiceTest {
         userRegisterService.register(request);
 
         // then
+        verify(userSavePort).save(userCaptor.capture());
         verify(defaultImageProperties).defaultImageUrl();
+        assertThat(userCaptor.getValue().profileImageUrl()).isEqualTo(DEFAULT_IMAGE_URL);
     }
 
     @Test
@@ -199,7 +194,6 @@ class UserRegisterServiceTest {
                 TEST_EMAIL,
                 TEST_PASSWORD,
                 "TestUser",
-                "https://example.com/profile.jpg",
                 Gender.MALE,
                 TEST_FCM_TOKEN,
                 isEventAgreed
