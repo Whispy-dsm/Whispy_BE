@@ -1,5 +1,32 @@
 # 작업 로그
 
+## 2026-07-12 Current worktree atomic commits (corrected)
+
+- [x] Inspect every current worktree change and determine independent commit boundaries.
+- [x] Split issue #140 production code and regression tests into `fix` (`baf2d53`) and `test` (`da658dc`) commits.
+- [x] Commit the local OMO directory ignore rule (`821ac5e`).
+- [x] Commit deletion of obsolete analysis and cache reports (`2b35efe`).
+- [x] Commit the Orca/Codex plugin-diagnosis lesson and this work record.
+- [x] Verify the created commits and confirm the worktree is clean.
+
+### Review
+
+- Created independent, revertable commits for the #140 fix and tests, configuration hygiene, report deletion, and the diagnostic lesson.
+- Correction: renamed the former report-cleanup commit to explicitly state deletion and split the former `fix ( #140 )` test files into a separate `test ( #140 )` commit.
+- Verification: `git diff --cached --check` passed for every staged unit, and the repository commit-message hook accepted every recreated commit. `./gradlew.bat test` for the three issue #140 test classes exited `0` with `BUILD SUCCESSFUL in 1m 12s`; 11 focused tests passed with zero failures or errors. The final worktree status is clean.
+
+## 2026-07-12 Develop CI and main merge
+
+- [x] Confirm the local develop commit range, branch, and clean worktree before publishing.
+- [ ] Push the verified develop commits to origin.
+- [ ] Confirm the GitHub Actions run triggered by the pushed develop head succeeds.
+- [ ] Merge the verified develop head into main and push origin/main.
+- [ ] Verify local and remote develop/main refs after publishing.
+
+### Review
+
+- In progress: main merge is explicitly conditional on the GitHub Actions result for the pushed develop head.
+
 ## 2026-05-28 SoundSpace toggle delete transaction fix
 
 - [x] Trace the production stack from controller to persistence adapter.
