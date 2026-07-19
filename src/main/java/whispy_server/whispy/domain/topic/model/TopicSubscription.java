@@ -32,7 +32,7 @@ public record TopicSubscription(
                 this.id,
                 this.email,
                 this.topic,
-                subscribed
+                isSubscribed
         );
     }
 }
