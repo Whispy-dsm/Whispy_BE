@@ -141,7 +141,7 @@ public class MusicJpaEntity {
 | 엔티티 | 테이블명 | 인덱스 | Unique 제약 | 용도 |
 |--------|----------|--------|-------------|------|
 | **FocusSessionJpaEntity** | `tbl_focus_session` | `idx_user_started(user_id, started_at)` | - | 집중 세션 |
-| **SleepSessionJpaEntity** | `tbl_sleep_session` | `idx_user_started(user_id, started_at)` | - | 수면 세션 |
+| **SleepSessionJpaEntity** | `tbl_sleep_session` | `idx_user_started(user_id, started_at)`, `idx_sleep_session_user_ended(user_id, ended_at)` | - | 수면 세션 |
 | **MeditationSessionJpaEntity** | `tbl_meditation_session` | `idx_user_started(user_id, started_at)` | - | 명상 세션 |
 | **MusicLikeJpaEntity** | `tbl_music_like` | - | `(user_id, music_id)` | 음악 좋아요 |
 | **ListeningHistoryJpaEntity** | `tbl_listening_history` | - | `(user_id, music_id)` | 청취 기록 |
@@ -388,7 +388,7 @@ public class DeleteMusicService implements DeleteMusicUseCase {
 | 엔티티 | 인덱스 정의 | 목적 |
 |--------|------------|------|
 | **FocusSession** | `@Index(name = "idx_user_started", columnList = "user_id, started_at")` | 사용자별 세션 목록 조회 최적화 |
-| **SleepSession** | `@Index(name = "idx_user_started", columnList = "user_id, started_at")` | 사용자별 세션 목록 조회 최적화 |
+| **SleepSession** | `@Index(name = "idx_user_started", columnList = "user_id, started_at")`, `@Index(name = "idx_sleep_session_user_ended", columnList = "user_id, ended_at")` | 사용자별 세션 목록과 종료일 기준 통계 조회 최적화 |
 | **MeditationSession** | `@Index(name = "idx_user_started", columnList = "user_id, started_at")` | 사용자별 세션 목록 조회 최적화 |
 | **Subscription** | `@Index(name = "idx_subscription_email_state", columnList = "email, subscription_state")` | 활성 구독 조회 최적화 |
 | **TopicSubscription** | `@Index(name = "idx_topic_sub_topic_subscribed", columnList = "topic, subscribed")` | 토픽별 구독자 조회 최적화 |
