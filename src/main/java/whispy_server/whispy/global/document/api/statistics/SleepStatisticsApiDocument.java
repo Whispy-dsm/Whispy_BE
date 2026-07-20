@@ -29,7 +29,8 @@ public interface SleepStatisticsApiDocument {
     @Operation(
             summary = "수면 통계 조회",
             description = "지정된 기간에 대한 수면 세션 통계 데이터를 조회합니다. " +
-                    "오늘의 수면 시간, 평균 수면 시간, 수면 일정성, 평균 입면/기상 시간, 총 수면 시간을 제공합니다.",
+                    "수면 세션 전체를 종료일에 귀속하며, 기준일 총 수면 시간, 평균 수면 시간, " +
+                    "수면 일정성, 평균 입면/기상 시간, 기간 총 수면 시간을 제공합니다.",
             security = @SecurityRequirement(name = SECURITY_SCHEME_NAME)
     )
     @ApiResponses({
@@ -102,6 +103,7 @@ public interface SleepStatisticsApiDocument {
     @Operation(
             summary = "일별/월별 수면 통계 조회",
             description = "그래프 표시를 위한 집계 데이터를 조회합니다. " +
+                    "수면 세션 전체를 종료일에 귀속합니다. " +
                     "WEEK: 요일별(월~일) 집계, " +
                     "MONTH: 날짜별(1~말일) 집계, " +
                     "YEAR: 월별(1~12월) 집계",

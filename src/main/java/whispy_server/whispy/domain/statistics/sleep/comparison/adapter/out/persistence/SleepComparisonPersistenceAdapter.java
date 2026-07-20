@@ -47,9 +47,9 @@ public class SleepComparisonPersistenceAdapter implements QuerySleepComparisonPo
                 .from(sleepSession)
                 .where(
                         sleepSession.userId.eq(userId),
-                        sleepSession.startedAt.between(start, end)
+                        sleepSession.endedAt.between(start, end)
                 )
-                .orderBy(sleepSession.startedAt.desc())
+                .orderBy(sleepSession.endedAt.desc())
                 .fetch();
     }
 }

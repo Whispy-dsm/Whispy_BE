@@ -40,7 +40,7 @@ public class SleepSessionPersistenceAdapter implements SleepSessionPort {
 
     /**
      * 사용자 ID로 수면 세션을 페이지 단위로 조회합니다.
-     * 시작 일시의 역순으로 정렬됩니다.
+     * 종료 일시의 역순으로 정렬됩니다.
      *
      * @param userId 조회할 사용자 ID
      * @param pageable 페이지 정보
@@ -48,7 +48,7 @@ public class SleepSessionPersistenceAdapter implements SleepSessionPort {
      */
     @Override
     public Page<SleepSession> findByUserId(Long userId, Pageable pageable) {
-        return sleepSessionMapper.toModelPage(sleepSessionRepository.findByUserIdOrderByStartedAtDesc(userId, pageable));
+        return sleepSessionMapper.toModelPage(sleepSessionRepository.findByUserIdOrderByEndedAtDesc(userId, pageable));
     }
 
     /**

@@ -57,11 +57,11 @@ public class WeeklySessionCheckPersistenceAdapter implements ActivityPort {
                 .collect(Collectors.toSet());
 
         jpaQueryFactory
-                .select(sleepSession.startedAt)
+                .select(sleepSession.endedAt)
                 .from(sleepSession)
                 .where(
                         sleepSession.userId.eq(userId),
-                        sleepSession.startedAt.between(start, end)
+                        sleepSession.endedAt.between(start, end)
                 )
                 .fetch()
                 .stream()
@@ -140,14 +140,14 @@ public class WeeklySessionCheckPersistenceAdapter implements ActivityPort {
             QSleepSessionJpaEntity sleepSession,
             Map<LocalDate, Integer> result
     ) {
-        Expression<Date> dateExpression = toDateExpression(sleepSession.startedAt);
+        Expression<Date> dateExpression = toDateExpression(sleepSession.endedAt);
 
         jpaQueryFactory
                 .select(dateExpression, sleepSession.durationSeconds.sum())
                 .from(sleepSession)
                 .where(
                         sleepSession.userId.eq(userId),
-                        sleepSession.startedAt.between(start, end)
+                        sleepSession.endedAt.between(start, end)
                 )
                 .groupBy(dateExpression)
                 .fetch()

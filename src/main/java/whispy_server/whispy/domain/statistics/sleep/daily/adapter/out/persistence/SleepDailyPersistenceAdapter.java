@@ -53,9 +53,9 @@ public class SleepDailyPersistenceAdapter implements QuerySleepStatisticsPort {
                 .from(sleepSession)
                 .where(
                         sleepSession.userId.eq(userId),
-                        sleepSession.startedAt.between(start, end)
+                        sleepSession.endedAt.between(start, end)
                 )
-                .orderBy(sleepSession.startedAt.desc())
+                .orderBy(sleepSession.endedAt.desc())
                 .fetch();
     }
 
@@ -66,16 +66,16 @@ public class SleepDailyPersistenceAdapter implements QuerySleepStatisticsPort {
         return jpaQueryFactory
                 .select(Projections.constructor(
                         DailySleepAggregationDto.class,
-                        Expressions.dateTemplate(Date.class, "DATE({0})", sleepSession.startedAt),
+                        Expressions.dateTemplate(Date.class, "DATE({0})", sleepSession.endedAt),
                         sleepSession.durationSeconds.sum().divide(TimeConstants.SECONDS_PER_MINUTE).intValue()
                 ))
                 .from(sleepSession)
                 .where(
                         sleepSession.userId.eq(userId),
-                        sleepSession.startedAt.between(start, end)
+                        sleepSession.endedAt.between(start, end)
                 )
-                .groupBy(Expressions.dateTemplate(Date.class, "DATE({0})", sleepSession.startedAt))
-                .orderBy(Expressions.dateTemplate(Date.class, "DATE({0})", sleepSession.startedAt).asc())
+                .groupBy(Expressions.dateTemplate(Date.class, "DATE({0})", sleepSession.endedAt))
+                .orderBy(Expressions.dateTemplate(Date.class, "DATE({0})", sleepSession.endedAt).asc())
                 .fetch();
     }
 
@@ -89,16 +89,16 @@ public class SleepDailyPersistenceAdapter implements QuerySleepStatisticsPort {
         return jpaQueryFactory
                 .select(Projections.constructor(
                         MonthlySleepAggregationDto.class,
-                        sleepSession.startedAt.month(),
+                        sleepSession.endedAt.month(),
                         sleepSession.durationSeconds.sum().divide(TimeConstants.SECONDS_PER_MINUTE).intValue()
                 ))
                 .from(sleepSession)
                 .where(
                         sleepSession.userId.eq(userId),
-                        sleepSession.startedAt.between(start, end)
+                        sleepSession.endedAt.between(start, end)
                 )
-                .groupBy(sleepSession.startedAt.month())
-                .orderBy(sleepSession.startedAt.month().asc())
+                .groupBy(sleepSession.endedAt.month())
+                .orderBy(sleepSession.endedAt.month().asc())
                 .fetch();
     }
 }

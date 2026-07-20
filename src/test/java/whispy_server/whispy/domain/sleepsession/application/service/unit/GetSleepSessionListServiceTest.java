@@ -75,6 +75,8 @@ class GetSleepSessionListServiceTest {
         assertThat(response).isNotNull();
         assertThat(response.getContent()).hasSize(3);
         assertThat(response.getTotalElements()).isEqualTo(3);
+        assertThat(response.getContent().getFirst().endedAt())
+                .isEqualTo(LocalDateTime.of(2024, 1, 16, 7, 0));
     }
 
     @Test
