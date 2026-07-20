@@ -15,13 +15,13 @@ import java.util.Optional;
 public interface SleepSessionRepository extends JpaRepository<SleepSessionJpaEntity, Long> {
 
     /**
-     * 사용자 ID로 수면 세션을 시작 일시의 역순으로 조회합니다.
+     * 사용자 ID로 수면 세션을 종료 일시의 역순으로 조회합니다.
      *
      * @param userId 조회할 사용자 ID
      * @param pageable 페이지 정보
      * @return 수면 세션 페이지
      */
-    Page<SleepSessionJpaEntity> findByUserIdOrderByStartedAtDesc(Long userId, Pageable pageable);
+    Page<SleepSessionJpaEntity> findByUserIdOrderByEndedAtDesc(Long userId, Pageable pageable);
 
     /**
      * 세션 ID와 사용자 ID로 특정 수면 세션을 조회합니다.

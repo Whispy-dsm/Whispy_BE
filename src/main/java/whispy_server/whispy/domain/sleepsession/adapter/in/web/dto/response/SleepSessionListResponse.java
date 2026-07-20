@@ -23,6 +23,11 @@ public record SleepSessionListResponse(
         @Schema(description = "시작 일시", example = "2024-01-01T22:00:00")
         LocalDateTime startedAt,
         /**
+         * 수면 종료 일시.
+         */
+        @Schema(description = "종료 일시", example = "2024-01-02T06:00:00")
+        LocalDateTime endedAt,
+        /**
          * 수면 지속 시간(분 단위).
          * 저장된 초 단위 지속 시간을 분으로 변환합니다.
          */
@@ -39,6 +44,7 @@ public record SleepSessionListResponse(
         return new SleepSessionListResponse(
                 sleepSession.id(),
                 sleepSession.startedAt(),
+                sleepSession.endedAt(),
                 sleepSession.durationSeconds() / 60
         );
     }

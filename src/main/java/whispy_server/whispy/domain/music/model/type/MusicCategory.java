@@ -12,8 +12,6 @@ public enum MusicCategory {
     MELODY,
     /** 자연물 소리 */
     NATURE,
-    /** 재즈 음악 */
-    JAZZ,
     /** 수면용 음악 */
     SLEEP,
     /** 호흡 관련 음악 */

@@ -52,9 +52,9 @@ public class SleepSummaryPersistenceAdapter implements QuerySleepStatisticsPort 
                 .from(sleepSession)
                 .where(
                         sleepSession.userId.eq(userId),
-                        sleepSession.startedAt.between(start, end)
+                        sleepSession.endedAt.between(start, end)
                 )
-                .orderBy(sleepSession.startedAt.desc())
+                .orderBy(sleepSession.endedAt.desc())
                 .fetch();
     }
 
@@ -71,7 +71,7 @@ public class SleepSummaryPersistenceAdapter implements QuerySleepStatisticsPort 
                 .from(sleepSession)
                 .where(
                         sleepSession.userId.eq(userId),
-                        sleepSession.startedAt.between(start, end)
+                        sleepSession.endedAt.between(start, end)
                 )
                 .fetchOne();
 
@@ -87,7 +87,7 @@ public class SleepSummaryPersistenceAdapter implements QuerySleepStatisticsPort 
                 .from(sleepSession)
                 .where(
                         sleepSession.userId.eq(userId),
-                        sleepSession.startedAt.between(
+                        sleepSession.endedAt.between(
                                 date.atStartOfDay(),
                                 date.atTime(TimeConstants.END_OF_DAY)
                         )
@@ -121,7 +121,7 @@ public class SleepSummaryPersistenceAdapter implements QuerySleepStatisticsPort 
                 .from(sleepSession)
                 .where(
                         sleepSession.userId.eq(userId),
-                        sleepSession.startedAt.between(start, end)
+                        sleepSession.endedAt.between(start, end)
                 )
                 .fetchOne();
 
