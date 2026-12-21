@@ -13,9 +13,15 @@ concurrency:
   group: deploy-${{ github.ref_name }}
   cancel-in-progress: true
 
+env:
+  STAG_IMAGE: ghcr.io/whispy-dsm/whispy_be_stag
+
 jobs:
   ci:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     outputs:
       sha_short: ${{ steps.vars.outputs.sha_short }}
@@ -50,8 +56,10 @@ jobs:
         run: |
           if [ "${{ github.ref_name }}" = "main" ]; then
             echo "image_name=whispy_be_prod" >> "$GITHUB_OUTPUT"
+            echo "image=${{ secrets.DOCKER_REPO }}/whispy_be_prod" >> "$GITHUB_OUTPUT"
           else
             echo "image_name=whispy_be_stag" >> "$GITHUB_OUTPUT"
+            echo "image=${STAG_IMAGE}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Grant execute permission for gradlew
@@ -70,20 +78,33 @@ jobs:
         run: ./gradlew clean build
 
       - name: Login to Docker Hub
+        if: github.ref_name == 'main'
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
+      - name: Login to GHCR
+        if: github.ref_name != 'main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Docker build & push
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          SHA_SHORT: ${{ steps.vars.outputs.sha_short }}
         run: |
           docker build -f Dockerfile \
-            -t ${{ secrets.DOCKER_REPO }}/${{ steps.image.outputs.image_name }}:${{ steps.vars.outputs.sha_short }} \
-            -t ${{ secrets.DOCKER_REPO }}/${{ steps.image.outputs.image_name }}:latest \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            -t "${IMAGE}:${SHA_SHORT}" \
+            -t "${IMAGE}:latest" \
             .
 
-          docker push ${{ secrets.DOCKER_REPO }}/${{ steps.image.outputs.image_name }}:${{ steps.vars.outputs.sha_short }}
-          docker push ${{ secrets.DOCKER_REPO }}/${{ steps.image.outputs.image_name }}:latest
+          docker push "${IMAGE}:${SHA_SHORT}"
+          docker push "${IMAGE}:latest"
 
   deploy-prod:
     needs: ci
@@ -191,10 +212,9 @@ jobs:
 
             SERVICE_NAME=whispy-springboot
 
-            echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
-
+            # GHCR 인증은 서버에 저장된 ghcr.io 로그인(~/.docker/config.json)을 사용한다.
             docker service update \
-              --image ${{ secrets.DOCKER_REPO }}/${{ needs.ci.outputs.image_name }}:${{ needs.ci.outputs.sha_short }} \
+              --image ${{ env.STAG_IMAGE }}:${{ needs.ci.outputs.sha_short }} \
               --with-registry-auth \
               --detach=false \
               "$SERVICE_NAME"
